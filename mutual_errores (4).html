@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Registro de Errores – Mutual del Centro</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --verde-oscuro: #1a4a2e;
+    --verde-medio: #2d6e47;
+    --verde-claro: #4a9e68;
+    --dorado: #c8a84b;
+    --dorado-claro: #e2c97e;
+    --negro: #111;
+    --crema: #f5f0e8;
+    --blanco: #fff;
+    --gris-suave: #e8e4dc;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--verde-oscuro);
+    font-family: 'Barlow', sans-serif;
+    min-height: 100vh;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  /* HEADER */
+  .header {
+    width: 100%;
+    background: var(--negro);
+    padding: 18px 20px 14px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    border-bottom: 3px solid var(--dorado);
+  }
+
+  .header img {
+    height: 52px;
+    filter: brightness(0) invert(1);
+  }
+
+  .header-text h1 {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--blanco);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    line-height: 1.1;
+  }
+
+  .header-text p {
+    font-size: 12px;
+    color: var(--dorado-claro);
+    font-weight: 500;
+    letter-spacing: 0.5px;
+    margin-top: 2px;
+  }
+
+  /* CARD */
+  .card {
+    width: 100%;
+    max-width: 480px;
+    background: var(--crema);
+    margin: 0;
+    flex: 1;
+    padding: 24px 20px 40px;
+  }
+
+  .section-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--verde-medio);
+    margin-bottom: 16px;
+    padding-bottom: 6px;
+    border-bottom: 2px solid var(--dorado);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .section-title::before {
+    content: '';
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    background: var(--dorado);
+    border-radius: 50%;
+  }
+
+  /* FIELDS */
+  .field {
+    margin-bottom: 18px;
+  }
+
+  label {
+    display: block;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--verde-oscuro);
+    margin-bottom: 6px;
+  }
+
+  label span.req {
+    color: var(--dorado);
+    margin-left: 2px;
+  }
+
+  input[type="text"],
+  input[type="date"],
+  select,
+  textarea {
+    width: 100%;
+    padding: 14px 16px;
+    font-family: 'Barlow', sans-serif;
+    font-size: 16px;
+    background: var(--blanco);
+    border: 2px solid #ccc8be;
+    border-radius: 8px;
+    color: var(--negro);
+    appearance: none;
+    -webkit-appearance: none;
+    transition: border-color 0.2s;
+    outline: none;
+  }
+
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--verde-medio);
+    background: #fff;
+    box-shadow: 0 0 0 3px rgba(45,110,71,0.12);
+  }
+
+  textarea {
+    min-height: 90px;
+    resize: vertical;
+    line-height: 1.5;
+  }
+
+  /* SELECT custom arrow */
+  .select-wrap {
+    position: relative;
+  }
+  .select-wrap::after {
+    content: '▾';
+    position: absolute;
+    right: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--verde-medio);
+    font-size: 18px;
+    pointer-events: none;
+  }
+
+  /* TIPO DE ERROR - chips */
+  .chips {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .chip input[type="radio"] { display: none; }
+
+  .chip label {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 14px 10px;
+    background: var(--blanco);
+    border: 2px solid #ccc8be;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--verde-oscuro);
+    letter-spacing: 0.5px;
+    text-transform: none;
+    transition: all 0.15s;
+    text-align: center;
+    line-height: 1.2;
+  }
+
+  .chip input:checked + label {
+    background: var(--verde-oscuro);
+    border-color: var(--verde-oscuro);
+    color: var(--blanco);
+  }
+
+  .chip label .emoji { font-size: 18px; }
+
+  /* OPERADORES */
+  .ops-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .op-btn input[type="radio"] { display: none; }
+
+  .op-btn label {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px 8px;
+    background: var(--blanco);
+    border: 2px solid #ccc8be;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--verde-oscuro);
+    letter-spacing: 0;
+    text-transform: none;
+    transition: all 0.15s;
+    text-align: center;
+  }
+
+  .op-btn input:checked + label {
+    background: var(--dorado);
+    border-color: var(--dorado);
+    color: var(--negro);
+  }
+
+  /* UPLOAD AREA */
+  .upload-area {
+    border: 2px dashed #aaa89e;
+    border-radius: 10px;
+    background: var(--blanco);
+    padding: 20px;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s;
+    position: relative;
+  }
+
+  .upload-area:active {
+    background: #f0ede5;
+    border-color: var(--verde-medio);
+  }
+
+  .upload-area input[type="file"] {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    width: 100%;
+    height: 100%;
+    cursor: pointer;
+  }
+
+  .upload-icon { font-size: 32px; margin-bottom: 6px; }
+  .upload-text { font-size: 14px; color: #666; font-weight: 500; }
+  .upload-sub { font-size: 12px; color: #999; margin-top: 4px; }
+
+  #preview-container {
+    margin-top: 12px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .preview-item {
+    position: relative;
+    width: 72px;
+    height: 72px;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 2px solid var(--verde-claro);
+  }
+
+  .preview-item img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .preview-item .remove-btn {
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    width: 18px;
+    height: 18px;
+    background: rgba(0,0,0,0.7);
+    color: #fff;
+    border-radius: 50%;
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    border: none;
+  }
+
+  .file-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--gris-suave);
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-size: 13px;
+    color: var(--verde-oscuro);
+    font-weight: 500;
+  }
+
+  /* DIVIDER */
+  .divider {
+    margin: 24px 0;
+    border: none;
+    border-top: 2px solid var(--gris-suave);
+  }
+
+  /* SUBMIT */
+  .btn-enviar {
+    width: 100%;
+    padding: 18px;
+    background: var(--verde-oscuro);
+    color: var(--blanco);
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.1s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 8px;
+  }
+
+  .btn-enviar:active {
+    background: var(--verde-medio);
+    transform: scale(0.98);
+  }
+
+  .btn-enviar .btn-icon { font-size: 22px; }
+
+  /* SUCCESS */
+  .success-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(10,40,20,0.92);
+    z-index: 100;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 30px;
+    text-align: center;
+  }
+
+  .success-overlay.show { display: flex; }
+
+  .success-icon {
+    font-size: 70px;
+    margin-bottom: 20px;
+    animation: pop 0.4s ease;
+  }
+
+  @keyframes pop {
+    0% { transform: scale(0.5); opacity: 0; }
+    80% { transform: scale(1.1); }
+    100% { transform: scale(1); opacity: 1; }
+  }
+
+  .success-overlay h2 {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 32px;
+    font-weight: 800;
+    color: var(--blanco);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+
+  .success-overlay p {
+    color: var(--dorado-claro);
+    font-size: 16px;
+    margin-bottom: 30px;
+  }
+
+  .btn-nuevo {
+    padding: 16px 40px;
+    background: var(--dorado);
+    color: var(--negro);
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+  }
+
+  /* fecha auto */
+  .fecha-auto {
+    background: #f0ede5;
+    border-color: #ccc;
+    color: #666;
+    font-size: 15px;
+  }
+
+  /* DRIVE note */
+  .drive-note {
+    font-size: 12px;
+    color: #888;
+    margin-top: 8px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .uploading-indicator {
+    display: none;
+    align-items: center;
+    gap: 8px;
+    padding: 10px;
+    background: #e8f5e9;
+    border-radius: 8px;
+    font-size: 13px;
+    color: var(--verde-medio);
+    font-weight: 600;
+    margin-top: 8px;
+  }
+
+  .uploading-indicator.show { display: flex; }
+
+  .spinner {
+    width: 16px;
+    height: 16px;
+    border: 2px solid var(--verde-claro);
+    border-top-color: var(--verde-oscuro);
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Error msg */
+  .error-msg {
+    color: #c0392b;
+    font-size: 12px;
+    margin-top: 5px;
+    display: none;
+    font-weight: 600;
+  }
+  .error-msg.show { display: block; }
+  input.invalid, select.invalid, textarea.invalid {
+    border-color: #c0392b !important;
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <img src="https://i.ibb.co/placeholder/logo.png" alt="Logo" id="logoImg"
+    onerror="this.style.display='none'; document.getElementById('logoFallback').style.display='flex'">
+  <div id="logoFallback" style="display:flex;align-items:center;justify-content:center;width:52px;height:52px;background:var(--verde-medio);border-radius:8px;font-size:26px;">🏛️</div>
+  <div class="header-text">
+    <h1>Registro de Errores</h1>
+    <p>Mutual del Centro</p>
+  </div>
+</div>
+
+<!-- FORM CARD -->
+<div class="card">
+  <form id="errorForm" novalidate>
+
+    <!-- SECCIÓN 1: Info básica -->
+    <div class="section-title">Información del registro</div>
+
+    <div class="field">
+      <label>📅 Fecha y hora <span class="req">*</span></label>
+      <input type="text" id="fechaAuto" class="fecha-auto" readonly>
+    </div>
+
+    <div class="field">
+      <label>👤 Socio / Nro. asociado <span class="req">*</span></label>
+      <input type="text" id="socio" placeholder="Nombre o número de socio" autocomplete="off">
+      <div class="error-msg" id="err-socio">Ingresá el socio o número de asociado</div>
+    </div>
+
+    <hr class="divider">
+
+    <!-- SECCIÓN 2: Tipo de error -->
+    <div class="section-title">Tipo de error</div>
+
+    <div class="field">
+      <div class="chips">
+        <div class="chip">
+          <input type="radio" name="tipo" id="t-inshome" value="Inshome">
+          <label for="t-inshome"><span class="emoji">🏠</span> Inshome</label>
+        </div>
+        <div class="chip">
+          <input type="radio" name="tipo" id="t-app" value="App">
+          <label for="t-app"><span class="emoji">📱</span> App</label>
+        </div>
+        <div class="chip">
+          <input type="radio" name="tipo" id="t-cvu" value="CVU">
+          <label for="t-cvu"><span class="emoji">💳</span> CVU</label>
+        </div>
+        <div class="chip">
+          <input type="radio" name="tipo" id="t-otro" value="Otro">
+          <label for="t-otro"><span class="emoji">❓</span> Otro</label>
+        </div>
+      </div>
+      <div class="error-msg" id="err-tipo">Seleccioná el tipo de error</div>
+    </div>
+
+    <div class="field" id="campo-otro" style="display:none;">
+      <label>Especificá el error <span class="req">*</span></label>
+      <input type="text" id="otroDetalle" placeholder="Describí el tipo de error...">
+    </div>
+
+    <div class="field">
+      <label>📝 Descripción del problema <span class="req">*</span></label>
+      <textarea id="descripcion" placeholder="Describí brevemente qué pasó, qué error apareció, qué estaba haciendo el socio..."></textarea>
+      <div class="error-msg" id="err-desc">Ingresá una descripción del problema</div>
+    </div>
+
+    <hr class="divider">
+
+    <!-- SECCIÓN 3: Adjuntos -->
+    <div class="section-title">📎 Foto / Captura de pantalla</div>
+
+    <div class="field">
+      <div class="upload-area" id="uploadArea">
+        <input type="file" id="fileInput" accept="image/*,.pdf" multiple>
+        <div class="upload-icon">🖼️</div>
+        <div class="upload-text">Tocá para elegir foto de la galería</div>
+        <div class="upload-sub">JPG, PNG, PDF — múltiples archivos</div>
+      </div>
+      <div class="drive-note">☁️ Los archivos se guardarán en Google Drive</div>
+      <div class="uploading-indicator" id="uploadingIndicator">
+        <div class="spinner"></div> Subiendo archivos...
+      </div>
+      <div id="preview-container"></div>
+    </div>
+
+    <hr class="divider">
+
+    <!-- SECCIÓN 4: Operador -->
+    <div class="section-title">🙋 Operador que registra</div>
+
+    <div class="field">
+      <div class="select-wrap">
+        <select id="operadorSelect">
+          <option value="">— Seleccioná tu nombre —</option>
+          <option>Yoana</option>
+          <option>Gabriel</option>
+          <option>Julia</option>
+          <option>Natalia</option>
+          <option>Maribel</option>
+          <option>Rosana</option>
+          <option>Jose</option>
+          <option>Andrea</option>
+          <option>Paula</option>
+          <option>Ivan</option>
+          <option>Romina</option>
+          <option>Irene</option>
+          <option>Fabian</option>
+          <option>Estefania</option>
+          <option>Lorena</option>
+        </select>
+      </div>
+      <div class="error-msg" id="err-op">Seleccioná tu nombre</div>
+    </div>
+
+    <button type="submit" class="btn-enviar">
+      <span class="btn-icon">✉️</span> Enviar registro
+    </button>
+
+  </form>
+</div>
+
+<!-- SUCCESS OVERLAY -->
+<div class="success-overlay" id="successOverlay">
+  <div class="success-icon">✅</div>
+  <h2>¡Registrado!</h2>
+  <p>El error fue guardado correctamente.<br>El técnico ya puede verlo.</p>
+  <button class="btn-nuevo" onclick="resetForm()">+ Nuevo registro</button>
+</div>
+
+<!-- GOOGLE DRIVE INTEGRATION -->
+<!-- 
+  ════════════════════════════════════════════════════
+  CONFIGURACIÓN DE GOOGLE DRIVE
+  Para que los archivos se suban a Drive necesitás:
+  
+  1. Ir a https://script.google.com
+  2. Crear un nuevo proyecto
+  3. Pegar el código de Apps Script del bloque de abajo
+  4. Publicar como Web App (acceso: cualquiera)
+  5. Copiar la URL y pegarla en DRIVE_WEBAPP_URL abajo
+  ════════════════════════════════════════════════════
+-->
+
+<script>
+// ══════════════════════════════════════
+// CONFIGURACIÓN — editá estos valores
+// ══════════════════════════════════════
+
+const CONFIG = {
+  // Pegá acá la URL de tu Google Apps Script Web App
+  DRIVE_WEBAPP_URL: 'https://script.google.com/macros/s/AKfycbwn-yCV-XD6hTdGfC-U7p-5r-oc4sW6-jXlkQt67VWtW_NwcLHGi_uRmq-kyr7ZejdvEw/exec',
+  
+  // Nombre de la carpeta en Drive donde se guardan los archivos
+  CARPETA_DRIVE: 'Errores_MutualDelCentro',
+  
+  // Operadores del equipo — agregá o sacá nombres
+  OPERADORES: ['Romina', 'Gonzalo', 'María', 'Lucas', 'Paula', 'Sofía']
+};
+
+// ══════════════════════════════════════
+// FECHA AUTO
+// ══════════════════════════════════════
+function setFecha() {
+  const now = new Date();
+  const opts = { 
+    weekday: 'short', year: 'numeric', month: '2-digit', 
+    day: '2-digit', hour: '2-digit', minute: '2-digit' 
+  };
+  document.getElementById('fechaAuto').value = now.toLocaleString('es-AR', opts);
+}
+setFecha();
+setInterval(setFecha, 30000);
+
+// ══════════════════════════════════════
+// MOSTRAR CAMPO OTRO
+// ══════════════════════════════════════
+document.querySelectorAll('input[name="tipo"]').forEach(r => {
+  r.addEventListener('change', () => {
+    document.getElementById('campo-otro').style.display = 
+      r.value === 'Otro' ? 'block' : 'none';
+  });
+});
+
+// ══════════════════════════════════════
+// PREVIEW DE ARCHIVOS
+// ══════════════════════════════════════
+let archivosSeleccionados = [];
+
+document.getElementById('fileInput').addEventListener('change', function(e) {
+  const files = Array.from(e.target.files);
+  files.forEach(file => {
+    archivosSeleccionados.push(file);
+    addPreview(file);
+  });
+});
+
+function addPreview(file) {
+  const container = document.getElementById('preview-container');
+  const item = document.createElement('div');
+  
+  if (file.type.startsWith('image/')) {
+    item.className = 'preview-item';
+    const reader = new FileReader();
+    reader.onload = e => {
+      item.innerHTML = `
+        <img src="${e.target.result}" alt="preview">
+        <button class="remove-btn" onclick="removeFile('${file.name}')">✕</button>
+      `;
+    };
+    reader.readAsDataURL(file);
+  } else {
+    item.className = 'file-item';
+    item.innerHTML = `📄 ${file.name} <button class="remove-btn" style="position:static;background:none;color:#999;font-size:14px;" onclick="removeFile('${file.name}')">✕</button>`;
+  }
+  container.appendChild(item);
+}
+
+function removeFile(nombre) {
+  archivosSeleccionados = archivosSeleccionados.filter(f => f.name !== nombre);
+  renderPreviews();
+}
+
+function renderPreviews() {
+  document.getElementById('preview-container').innerHTML = '';
+  archivosSeleccionados.forEach(f => addPreview(f));
+}
+
+// ══════════════════════════════════════
+// VALIDACIÓN
+// ══════════════════════════════════════
+function validar() {
+  let ok = true;
+
+  const socio = document.getElementById('socio');
+  const errSocio = document.getElementById('err-socio');
+  if (!socio.value.trim()) {
+    socio.classList.add('invalid');
+    errSocio.classList.add('show');
+    ok = false;
+  } else {
+    socio.classList.remove('invalid');
+    errSocio.classList.remove('show');
+  }
+
+  const tipo = document.querySelector('input[name="tipo"]:checked');
+  const errTipo = document.getElementById('err-tipo');
+  if (!tipo) {
+    errTipo.classList.add('show');
+    ok = false;
+  } else {
+    errTipo.classList.remove('show');
+  }
+
+  const desc = document.getElementById('descripcion');
+  const errDesc = document.getElementById('err-desc');
+  if (!desc.value.trim()) {
+    desc.classList.add('invalid');
+    errDesc.classList.add('show');
+    ok = false;
+  } else {
+    desc.classList.remove('invalid');
+    errDesc.classList.remove('show');
+  }
+
+  const op = document.getElementById('operadorSelect').value;
+  const errOp = document.getElementById('err-op');
+  if (!op) {
+    errOp.classList.add('show');
+    ok = false;
+  } else {
+    errOp.classList.remove('show');
+  }
+
+  return ok;
+}
+
+// ══════════════════════════════════════
+// SUBIR ARCHIVOS A DRIVE
+// ══════════════════════════════════════
+async function subirArchivos(datos) {
+  if (archivosSeleccionados.length === 0) return [];
+  
+  document.getElementById('uploadingIndicator').classList.add('show');
+  
+  const links = [];
+  
+  for (const file of archivosSeleccionados) {
+    try {
+      const base64 = await fileToBase64(file);
+      const payload = {
+        nombre: file.name,
+        tipo: file.type,
+        datos: base64,
+        carpeta: CONFIG.CARPETA_DRIVE,
+        socio: datos.socio,
+        fecha: datos.fecha
+      };
+      
+      await fetch(CONFIG.DRIVE_WEBAPP_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'text/plain' },
+        body: JSON.stringify(payload)
+      });
+    } catch(e) {
+      console.error('Error subiendo', file.name, e);
+    }
+  }
+  
+  document.getElementById('uploadingIndicator').classList.remove('show');
+  return links;
+}
+
+function fileToBase64(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = e => resolve(e.target.result.split(',')[1]);
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+// ══════════════════════════════════════
+// SUBMIT
+// ══════════════════════════════════════
+document.getElementById('errorForm').addEventListener('submit', async function(e) {
+  e.preventDefault();
+  if (!validar()) return;
+
+  const tipo = document.querySelector('input[name="tipo"]:checked').value;
+  const datos = {
+    fecha: document.getElementById('fechaAuto').value,
+    socio: document.getElementById('socio').value.trim(),
+    tipo: tipo === 'Otro' ? document.getElementById('otroDetalle').value.trim() || 'Otro' : tipo,
+    descripcion: document.getElementById('descripcion').value.trim(),
+    operador: document.getElementById('operadorSelect').value
+  };
+
+  // Enviar datos a Google Sheets
+  try {
+    await fetch(CONFIG.DRIVE_WEBAPP_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'text/plain' },
+      body: JSON.stringify(datos)
+    });
+  } catch(e) {
+    console.log('Enviado (no-cors)');
+  }
+
+  // Guardar en localStorage como respaldo local
+  const registros = JSON.parse(localStorage.getItem('errores_mutual') || '[]');
+  registros.unshift({ ...datos, id: Date.now() });
+  localStorage.setItem('errores_mutual', JSON.stringify(registros));
+
+  // Mostrar éxito
+  document.getElementById('successOverlay').classList.add('show');
+  document.getElementById('successOverlay').scrollIntoView();
+});
+
+// ══════════════════════════════════════
+// RESET
+// ══════════════════════════════════════
+function resetForm() {
+  document.getElementById('errorForm').reset();
+  document.getElementById('preview-container').innerHTML = '';
+  document.getElementById('operadorSelect').value = '';
+  archivosSeleccionados = [];
+  document.getElementById('campo-otro').style.display = 'none';
+  document.getElementById('successOverlay').classList.remove('show');
+  setFecha();
+  window.scrollTo(0,0);
+}
+</script>
+
+<!-- 
+════════════════════════════════════════════════════════
+CÓDIGO PARA GOOGLE APPS SCRIPT (script.google.com)
+Crear nuevo proyecto, pegar esto, publicar como Web App
+════════════════════════════════════════════════════════
+
+function doPost(e) {
+  try {
+    var data = JSON.parse(e.postData.contents);
+    var carpeta = obtenerOCrearCarpeta(data.carpeta || 'Errores_Mutual');
+    
+    var bytes = Utilities.base64Decode(data.datos);
+    var blob = Utilities.newBlob(bytes, data.tipo, data.nombre);
+    var archivo = carpeta.createFile(blob);
+    archivo.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+    
+    // Guardar en Sheet
+    var sheet = SpreadsheetApp.openById('TU_SHEET_ID').getActiveSheet();
+    sheet.appendRow([data.fecha, data.socio, data.tipo, data.descripcion, data.operador, archivo.getUrl()]);
+    
+    return ContentService.createTextOutput(JSON.stringify({url: archivo.getUrl()}))
+      .setMimeType(ContentService.MimeType.JSON);
+  } catch(err) {
+    return ContentService.createTextOutput(JSON.stringify({error: err.toString()}))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+}
+
+function obtenerOCrearCarpeta(nombre) {
+  var folders = DriveApp.getFoldersByName(nombre);
+  return folders.hasNext() ? folders.next() : DriveApp.createFolder(nombre);
+}
+
+function doGet(e) {
+  return HtmlService.createHtmlOutput('Web App activa ✓');
+}
+
+════════════════════════════════════════════════════════
+-->
+
+</body>
+</html>
